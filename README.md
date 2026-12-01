@@ -1,9 +1,9 @@
-# screenrec
+# rustScreenRecorder
 
 A fast, open-source, cross-platform screen recorder CLI written in Rust.
 Runs on **macOS**, **Windows**, and **Linux**.
 
-`screenrec` is a lightweight orchestrator around [ffmpeg](https://ffmpeg.org):
+`rustScreenRecorder` is a lightweight orchestrator around [ffmpeg](https://ffmpeg.org):
 it picks the right native OS capture backend for you (AVFoundation on
 macOS, GDI on Windows, X11 on Linux) and lets ffmpeg's proven, highly
 optimized encoders do the actual video work — so recording stays fast and
@@ -19,12 +19,12 @@ The right output format depends on where the recording is going:
 - **GIF** — short, looping, inline clips (no audio)
 
 Pass `--format`, or just name the output file with the right extension —
-`screenrec` infers the format from wherever you're saving the recording to.
+`rustScreenRecorder` infers the format from wherever you're saving the recording to.
 
 ```bash
-screenrec record -o demo.mp4          # format inferred: mp4
-screenrec record -o clip.gif --fps 12 # format inferred: gif
-screenrec record -o out.mkv --format webm   # error: extension/format mismatch, caught early
+rustScreenRecorder record -o demo.mp4          # format inferred: mp4
+rustScreenRecorder record -o clip.gif --fps 12 # format inferred: gif
+rustScreenRecorder record -o out.mkv --format webm   # error: extension/format mismatch, caught early
 ```
 
 ## Install
@@ -41,16 +41,16 @@ Then build the recorder itself:
 
 ```bash
 cargo build --release
-# binary at target/release/screenrec
+# binary at target/release/rustScreenRecorder
 ```
 
 ## Usage
 
 ```bash
-screenrec check              # confirm ffmpeg is found, print its version
-screenrec formats            # list supported output formats
-screenrec devices            # list capture devices ffmpeg can see
-screenrec record [OPTIONS]   # start recording
+rustScreenRecorder check              # confirm ffmpeg is found, print its version
+rustScreenRecorder formats            # list supported output formats
+rustScreenRecorder devices            # list capture devices ffmpeg can see
+rustScreenRecorder record [OPTIONS]   # start recording
 ```
 
 ### `record` options
@@ -61,13 +61,13 @@ screenrec record [OPTIONS]   # start recording
 | `-f, --format <mp4\|mkv\|webm\|gif>` | Explicit format; overrides the extension inference. |
 | `--fps <N>` | Frame rate. Defaults to 30 (video) or 15 (GIF). |
 | `-d, --duration <SECONDS>` | Stop automatically after N seconds. Omit to record until Ctrl+C. |
-| `--display <INDEX>` | macOS only: which display to capture (see `screenrec devices`). |
+| `--display <INDEX>` | macOS only: which display to capture (see `rustScreenRecorder devices`). |
 | `--region <WxH+X+Y>` | Crop to a region of the desktop, e.g. `1280x720+0+0`. |
-| `--audio <DEVICE>` | Record audio from this input (platform-specific; see `screenrec devices`). |
+| `--audio <DEVICE>` | Record audio from this input (platform-specific; see `rustScreenRecorder devices`). |
 | `--no-cursor` | Hide the mouse cursor (not supported on macOS). |
 | `-y, --overwrite` | Overwrite the output file if it exists. |
 
-Stop a running recording with **Ctrl+C** — `screenrec` asks ffmpeg to
+Stop a running recording with **Ctrl+C** — `rustScreenRecorder` asks ffmpeg to
 finish the file cleanly rather than killing it, so the output isn't
 corrupted.
 
@@ -75,18 +75,18 @@ corrupted.
 
 ```bash
 # Record the primary display to an MP4 until you press Ctrl+C
-screenrec record -o demo.mp4
+rustScreenRecorder record -o demo.mp4
 
 # A 10-second GIF of the top-left corner of the screen
-screenrec record -o clip.gif -d 10 --region 800x600+0+0
+rustScreenRecorder record -o clip.gif -d 10 --region 800x600+0+0
 
 # Record with audio (device name/index is platform-specific; see `devices`)
-screenrec record -o talk.mp4 --audio "MacBook Pro Microphone"
+rustScreenRecorder record -o talk.mp4 --audio "MacBook Pro Microphone"
 ```
 
 ## Platform notes
 
-- **macOS**: displays are indexed by AVFoundation (`screenrec devices` lists
+- **macOS**: displays are indexed by AVFoundation (`rustScreenRecorder devices` lists
   them); `--region` crops after capture since AVFoundation captures a whole
   display.
 - **Windows**: captures the full virtual desktop by default; use `--region`

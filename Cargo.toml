@@ -1,5 +1,5 @@
 [package]
-name = "screenrec"
+name = "rustScreenRecorder"
 version = "0.1.0"
 edition = "2021"
 description = "Fast, open-source, cross-platform screen recorder CLI (macOS, Windows, Linux)"
@@ -7,7 +7,7 @@ license = "MIT"
 readme = "README.md"
 
 [[bin]]
-name = "screenrec"
+name = "rustScreenRecorder"
 path = "src/main.rs"
 
 [dependencies]

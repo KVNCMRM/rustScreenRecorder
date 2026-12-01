@@ -6,7 +6,7 @@ use crate::format::OutputFormat;
 
 #[derive(Parser)]
 #[command(
-    name = "screenrec",
+    name = "rustScreenRecorder",
     version,
     about = "Fast, open-source, cross-platform screen recorder (macOS, Windows, Linux)"
 )]
@@ -49,7 +49,7 @@ pub struct RecordArgs {
     #[arg(short, long)]
     pub duration: Option<u32>,
 
-    /// macOS only: index of the display to capture (see `screenrec devices`).
+    /// macOS only: index of the display to capture (see `rustScreenRecorder devices`).
     #[arg(long, default_value_t = 0)]
     pub display: u32,
 
@@ -59,7 +59,7 @@ pub struct RecordArgs {
 
     /// Record audio from this input device. Platform-specific:
     /// macOS avfoundation audio index, Windows DirectShow device name,
-    /// or a PulseAudio source name on Linux. See `screenrec devices`.
+    /// or a PulseAudio source name on Linux. See `rustScreenRecorder devices`.
     #[arg(long)]
     pub audio: Option<String>,
 

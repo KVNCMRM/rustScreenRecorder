@@ -215,7 +215,7 @@ fn video_filter(cfg: &RecordConfig) -> Option<String> {
     }
 }
 
-/// Best-effort device listing for `screenrec devices`, delegated to
+/// Best-effort device listing for `rustScreenRecorder devices`, delegated to
 /// ffmpeg's own device-enumeration input formats where one exists.
 pub fn list_devices() -> Result<()> {
     match std::env::consts::OS {
