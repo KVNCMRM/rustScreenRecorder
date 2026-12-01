@@ -1,0 +1,16 @@
+# Local secrets and generated output
+.env
+.env.*
+dist/
+build/
+.autonomous-company/
+
+# Rust build artifacts (Cargo.lock is committed: this is a binary, not a library)
+/target/
+
+# Recordings produced while testing locally
+*.mp4
+*.mkv
+*.webm
+*.gif
+

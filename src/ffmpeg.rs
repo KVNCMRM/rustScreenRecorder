@@ -1,0 +1,313 @@
+use std::process::{Command, Stdio};
+
+use anyhow::{bail, Context, Result};
+
+use crate::cli::{RecordArgs, Region};
+use crate::format::OutputFormat;
+
+/// Fully resolved recording configuration (CLI defaults applied).
+pub struct RecordConfig {
+    pub output: std::path::PathBuf,
+    pub format: OutputFormat,
+    pub fps: u32,
+    pub duration: Option<u32>,
+    pub display: u32,
+    pub region: Option<Region>,
+    pub audio_device: Option<String>,
+    pub show_cursor: bool,
+}
+
+impl RecordConfig {
+    pub fn from_args(args: &RecordArgs) -> Result<Self> {
+        let output = args
+            .output
+            .clone()
+            .unwrap_or_else(|| default_output_path(args.format));
+
+        // The format is chosen explicitly, or inferred from wherever the
+        // recording is being saved to (the output path's extension).
+        let format = args
+            .format
+            .or_else(|| OutputFormat::from_path(&output))
+            .unwrap_or(OutputFormat::Mp4);
+
+        if !output.extension().map(|e| e == format.extension()).unwrap_or(false) {
+            bail!(
+                "output path `{}` doesn't match the {} format (expected a .{} extension); \
+                 pass --format to override or change the extension",
+                output.display(),
+                format,
+                format.extension()
+            );
+        }
+
+        if output.exists() && !args.overwrite {
+            bail!(
+                "`{}` already exists; pass -y/--overwrite to replace it",
+                output.display()
+            );
+        }
+
+        if args.audio.is_some() && !format.supports_audio() {
+            bail!("the {format} format has no audio track; drop --audio or pick another format");
+        }
+
+        Ok(Self {
+            output,
+            format,
+            fps: args.fps.unwrap_or(format.default_fps()),
+            duration: args.duration,
+            display: args.display,
+            region: args.region,
+            audio_device: args.audio.clone(),
+            show_cursor: !args.no_cursor,
+        })
+    }
+}
+
+fn default_output_path(format: Option<OutputFormat>) -> std::path::PathBuf {
+    let ext = format.unwrap_or(OutputFormat::Mp4).extension();
+    let secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    std::path::PathBuf::from(format!("recording-{secs}.{ext}"))
+}
+
+/// Run `ffmpeg -version` and return its first line, or a clear install hint.
+pub fn check_ffmpeg() -> Result<String> {
+    let output = Command::new("ffmpeg").arg("-version").output();
+    match output {
+        Ok(o) if o.status.success() => {
+            let text = String::from_utf8_lossy(&o.stdout);
+            Ok(text.lines().next().unwrap_or("ffmpeg").to_string())
+        }
+        _ => bail!(
+            "ffmpeg wasn't found on PATH.\n{}",
+            install_hint()
+        ),
+    }
+}
+
+fn install_hint() -> &'static str {
+    match std::env::consts::OS {
+        "macos" => "Install it with: brew install ffmpeg",
+        "windows" => "Install it with: winget install ffmpeg  (or: choco install ffmpeg)",
+        _ => "Install it with your package manager, e.g.: sudo apt install ffmpeg",
+    }
+}
+
+/// Build the `ffmpeg` command for this recording, including the
+/// platform-specific capture input(s).
+pub fn build_command(cfg: &RecordConfig) -> Result<Command> {
+    let mut cmd = Command::new("ffmpeg");
+    cmd.arg("-hide_banner").arg("-loglevel").arg("warning");
+    cmd.arg("-y"); // existence was already checked in RecordConfig::from_args
+
+    let has_audio = add_capture_inputs(&mut cmd, cfg)?;
+
+    if let Some(secs) = cfg.duration {
+        cmd.arg("-t").arg(secs.to_string());
+    }
+
+    if let Some(vf) = video_filter(cfg) {
+        cmd.arg("-vf").arg(vf);
+    }
+
+    for a in cfg.format.video_codec_args() {
+        cmd.arg(a);
+    }
+
+    if has_audio {
+        for a in cfg.format.audio_codec_args() {
+            cmd.arg(a);
+        }
+    } else {
+        cmd.arg("-an");
+    }
+
+    cmd.arg(&cfg.output);
+    cmd.stdin(Stdio::piped());
+    cmd.stdout(Stdio::null());
+    cmd.stderr(Stdio::inherit());
+
+    Ok(cmd)
+}
+
+/// Add the OS-specific capture input(s) to `cmd`. Returns whether an audio
+/// input was attached (so the caller knows whether to map/encode audio).
+fn add_capture_inputs(cmd: &mut Command, cfg: &RecordConfig) -> Result<bool> {
+    let draw_mouse = if cfg.show_cursor { "1" } else { "0" };
+
+    match std::env::consts::OS {
+        "macos" => {
+            let audio = cfg.audio_device.as_deref().unwrap_or("none");
+            cmd.arg("-f").arg("avfoundation");
+            cmd.arg("-framerate").arg(cfg.fps.to_string());
+            cmd.arg("-capture_cursor").arg(if cfg.show_cursor { "1" } else { "0" });
+            cmd.arg("-i").arg(format!("{}:{}", cfg.display, audio));
+            Ok(cfg.audio_device.is_some())
+        }
+        "windows" => {
+            cmd.arg("-f").arg("gdigrab");
+            cmd.arg("-framerate").arg(cfg.fps.to_string());
+            cmd.arg("-draw_mouse").arg(draw_mouse);
+            cmd.arg("-i").arg("desktop");
+
+            if let Some(device) = &cfg.audio_device {
+                cmd.arg("-f").arg("dshow");
+                cmd.arg("-i").arg(format!("audio={device}"));
+                cmd.arg("-map").arg("0:v").arg("-map").arg("1:a");
+            }
+            Ok(cfg.audio_device.is_some())
+        }
+        _ => {
+            // Linux. XWayland lets x11grab work on many Wayland sessions,
+            // but native Wayland compositors generally need a PipeWire
+            // input instead; we can't probe that portably here, so we
+            // warn and still try x11grab as the proven, widely-supported
+            // default.
+            if std::env::var_os("WAYLAND_DISPLAY").is_some() {
+                eprintln!(
+                    "warning: Wayland session detected; x11grab may not capture this \
+                     compositor. If recording comes out blank, try an XWayland fallback \
+                     or a build of ffmpeg with -f pipewire support."
+                );
+            }
+
+            let display = std::env::var("DISPLAY").unwrap_or_else(|_| ":0.0".to_string());
+            cmd.arg("-f").arg("x11grab");
+            cmd.arg("-framerate").arg(cfg.fps.to_string());
+            cmd.arg("-draw_mouse").arg(draw_mouse);
+            cmd.arg("-i").arg(display);
+
+            if let Some(device) = &cfg.audio_device {
+                cmd.arg("-f").arg("pulse");
+                cmd.arg("-i").arg(device);
+                cmd.arg("-map").arg("0:v").arg("-map").arg("1:a");
+            }
+            Ok(cfg.audio_device.is_some())
+        }
+    }
+}
+
+/// The `-vf` filter graph for this recording: an optional crop, followed by
+/// the GIF palette pipeline when the output format is GIF.
+fn video_filter(cfg: &RecordConfig) -> Option<String> {
+    let crop = cfg
+        .region
+        .map(|r| format!("crop={}:{}:{}:{}", r.w, r.h, r.x, r.y));
+
+    match cfg.format {
+        OutputFormat::Gif => {
+            let mut chain = Vec::new();
+            if let Some(c) = &crop {
+                chain.push(c.clone());
+            }
+            chain.push(format!("fps={}", cfg.fps));
+            chain.push("split[s0][s1]".to_string());
+            let head = chain.join(",");
+            Some(format!(
+                "{head};[s0]palettegen=stats_mode=diff[p];[s1][p]paletteuse=dither=bayer"
+            ))
+        }
+        _ => crop,
+    }
+}
+
+/// Best-effort device listing for `screenrec devices`, delegated to
+/// ffmpeg's own device-enumeration input formats where one exists.
+pub fn list_devices() -> Result<()> {
+    match std::env::consts::OS {
+        "macos" => run_and_print_stderr(
+            "avfoundation",
+            &["-f", "avfoundation", "-list_devices", "true", "-i", ""],
+        ),
+        "windows" => run_and_print_stderr(
+            "dshow",
+            &["-f", "dshow", "-list_devices", "true", "-i", "dummy"],
+        ),
+        _ => {
+            println!(
+                "Linux doesn't enumerate screen-capture devices through ffmpeg:\n\
+                 - Video: the whole X11 display is captured by default (DISPLAY={}).\n  \
+                   Use `xrandr --listmonitors` to find a specific monitor's geometry,\n  \
+                   then pass --region WIDTHxHEIGHT+X+Y to crop to it.\n\
+                 - Audio: list PulseAudio sources with `pactl list short sources`\n  \
+                   and pass the source name to --audio.",
+                std::env::var("DISPLAY").unwrap_or_else(|_| ":0.0".to_string())
+            );
+            Ok(())
+        }
+    }
+}
+
+fn run_and_print_stderr(label: &str, args: &[&str]) -> Result<()> {
+    let output = Command::new("ffmpeg")
+        .args(args)
+        .output()
+        .with_context(|| format!("failed to run ffmpeg for {label} device listing"))?;
+    // These ffmpeg "list_devices" probes always exit non-zero (no real
+    // input was opened); the device list itself is on stderr.
+    print!("{}", String::from_utf8_lossy(&output.stderr));
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::path::Path;
+
+    #[test]
+    fn default_output_path_uses_format_extension() {
+        let p = default_output_path(Some(OutputFormat::Webm));
+        assert_eq!(p.extension().unwrap(), "webm");
+    }
+
+    #[test]
+    fn video_filter_adds_crop_and_palette_for_gif() {
+        let cfg = RecordConfig {
+            output: Path::new("out.gif").to_path_buf(),
+            format: OutputFormat::Gif,
+            fps: 15,
+            duration: None,
+            display: 0,
+            region: Some(Region { w: 100, h: 50, x: 1, y: 2 }),
+            audio_device: None,
+            show_cursor: true,
+        };
+        let vf = video_filter(&cfg).unwrap();
+        assert!(vf.starts_with("crop=100:50:1:2,fps=15,split"));
+        assert!(vf.contains("paletteuse"));
+    }
+
+    #[test]
+    fn video_filter_is_plain_crop_for_video_formats() {
+        let cfg = RecordConfig {
+            output: Path::new("out.mp4").to_path_buf(),
+            format: OutputFormat::Mp4,
+            fps: 30,
+            duration: None,
+            display: 0,
+            region: Some(Region { w: 10, h: 20, x: 0, y: 0 }),
+            audio_device: None,
+            show_cursor: true,
+        };
+        assert_eq!(video_filter(&cfg).unwrap(), "crop=10:20:0:0");
+    }
+
+    #[test]
+    fn video_filter_is_none_without_region_for_non_gif() {
+        let cfg = RecordConfig {
+            output: Path::new("out.mp4").to_path_buf(),
+            format: OutputFormat::Mp4,
+            fps: 30,
+            duration: None,
+            display: 0,
+            region: None,
+            audio_device: None,
+            show_cursor: true,
+        };
+        assert!(video_filter(&cfg).is_none());
+    }
+}
