@@ -19,6 +19,8 @@ pub struct Cli {
 pub enum Command {
     /// Record the screen to a video (or GIF) file.
     Record(RecordArgs),
+    /// Record ambient/microphone audio only, with no video.
+    Audio(AudioArgs),
     /// List capture devices (displays / audio inputs) ffmpeg can see on this machine.
     Devices,
     /// List supported output formats and their defaults.
@@ -66,6 +68,28 @@ pub struct RecordArgs {
     /// Hide the mouse cursor in the recording (not supported on macOS).
     #[arg(long)]
     pub no_cursor: bool,
+
+    /// Overwrite the output file if it already exists.
+    #[arg(short = 'y', long)]
+    pub overwrite: bool,
+}
+
+#[derive(Parser, Debug)]
+pub struct AudioArgs {
+    /// Where to save the recording. Defaults to a timestamped .m4a file in
+    /// the current directory.
+    #[arg(short, long)]
+    pub output: Option<PathBuf>,
+
+    /// Stop automatically after this many seconds. Omit to record until Ctrl+C.
+    #[arg(short, long)]
+    pub duration: Option<u32>,
+
+    /// Audio input device: macOS avfoundation audio index (defaults to 0),
+    /// Windows DirectShow device name, or a PulseAudio source name on
+    /// Linux. See `rustScreenRecorder devices`.
+    #[arg(long)]
+    pub device: Option<String>,
 
     /// Overwrite the output file if it already exists.
     #[arg(short = 'y', long)]

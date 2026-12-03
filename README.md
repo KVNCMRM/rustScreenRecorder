@@ -50,8 +50,18 @@ cargo build --release
 rustScreenRecorder check              # confirm ffmpeg is found, print its version
 rustScreenRecorder formats            # list supported output formats
 rustScreenRecorder devices            # list capture devices ffmpeg can see
-rustScreenRecorder record [OPTIONS]   # start recording
+rustScreenRecorder record [OPTIONS]   # start a screen recording
+rustScreenRecorder audio [OPTIONS]    # record ambient/microphone audio only, no video
 ```
+
+### `audio` options
+
+| Flag | Description |
+|------|-------------|
+| `-o, --output <PATH>` | Output file. Defaults to a timestamped `.m4a` file in the current directory. |
+| `-d, --duration <SECONDS>` | Stop automatically after N seconds. Omit to record until Ctrl+C. |
+| `--device <DEVICE>` | Audio input: macOS avfoundation index (defaults to 0), Windows DirectShow device name (required), or a PulseAudio source name on Linux. See `rustScreenRecorder devices`. |
+| `-y, --overwrite` | Overwrite the output file if it exists. |
 
 ### `record` options
 

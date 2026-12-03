@@ -1,17 +1,33 @@
 use std::io::Write as _;
+use std::path::Path;
+use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 
 use anyhow::{bail, Result};
 
-use crate::ffmpeg::{self, RecordConfig};
+use crate::ffmpeg::{self, AudioConfig, RecordConfig};
 
 /// Spawn ffmpeg for `cfg` and run until it stops on its own (duration
 /// limit) or the user presses Ctrl+C, in which case we ask it to finish
 /// the file cleanly rather than killing it outright.
 pub fn run(cfg: &RecordConfig) -> Result<()> {
-    let mut cmd = ffmpeg::build_command(cfg)?;
+    let label = format!("{}, {} fps", cfg.format, cfg.fps);
+    run_process(ffmpeg::build_command(cfg)?, &cfg.output, &label, cfg.duration)
+}
+
+/// Spawn ffmpeg for an audio-only `cfg` and run it the same way as `run`.
+pub fn run_audio(cfg: &AudioConfig) -> Result<()> {
+    run_process(
+        ffmpeg::build_audio_command(cfg)?,
+        &cfg.output,
+        "audio only",
+        cfg.duration,
+    )
+}
+
+fn run_process(mut cmd: Command, output: &Path, label: &str, duration: Option<u32>) -> Result<()> {
     let mut child = cmd.spawn().map_err(|e| {
         anyhow::anyhow!("failed to start ffmpeg: {e}")
     })?;
@@ -23,11 +39,10 @@ pub fn run(cfg: &RecordConfig) -> Result<()> {
     })?;
 
     println!(
-        "Recording to {} ({}, {} fps){}. Press Ctrl+C to stop.",
-        cfg.output.display(),
-        cfg.format,
-        cfg.fps,
-        cfg.duration
+        "Recording to {} ({}){}. Press Ctrl+C to stop.",
+        output.display(),
+        label,
+        duration
             .map(|d| format!(", stopping after {d}s"))
             .unwrap_or_default()
     );
@@ -49,7 +64,7 @@ pub fn run(cfg: &RecordConfig) -> Result<()> {
         std::thread::sleep(Duration::from_millis(100));
     }
 
-    println!("Saved {}", cfg.output.display());
+    println!("Saved {}", output.display());
     Ok(())
 }
 

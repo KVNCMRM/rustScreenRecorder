@@ -18,6 +18,11 @@ fn main() -> Result<()> {
             let cfg = ffmpeg::RecordConfig::from_args(&args)?;
             recorder::run(&cfg)
         }
+        Command::Audio(args) => {
+            ffmpeg::check_ffmpeg()?;
+            let cfg = ffmpeg::AudioConfig::from_args(&args)?;
+            recorder::run_audio(&cfg)
+        }
         Command::Devices => {
             ffmpeg::check_ffmpeg()?;
             ffmpeg::list_devices()

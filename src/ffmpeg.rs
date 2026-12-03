@@ -2,7 +2,7 @@ use std::process::{Command, Stdio};
 
 use anyhow::{bail, Context, Result};
 
-use crate::cli::{RecordArgs, Region};
+use crate::cli::{AudioArgs, RecordArgs, Region};
 use crate::format::OutputFormat;
 
 /// Fully resolved recording configuration (CLI defaults applied).
@@ -74,6 +74,51 @@ fn default_output_path(format: Option<OutputFormat>) -> std::path::PathBuf {
     std::path::PathBuf::from(format!("recording-{secs}.{ext}"))
 }
 
+/// Fully resolved audio-only recording configuration (no video).
+pub struct AudioConfig {
+    pub output: std::path::PathBuf,
+    pub device: String,
+    pub duration: Option<u32>,
+}
+
+impl AudioConfig {
+    pub fn from_args(args: &AudioArgs) -> Result<Self> {
+        let output = args.output.clone().unwrap_or_else(default_audio_output_path);
+
+        if output.exists() && !args.overwrite {
+            bail!(
+                "`{}` already exists; pass -y/--overwrite to replace it",
+                output.display()
+            );
+        }
+
+        let device = match std::env::consts::OS {
+            "windows" => args.device.clone().ok_or_else(|| {
+                anyhow::anyhow!(
+                    "--device is required on Windows; see `rustScreenRecorder devices` \
+                     for DirectShow audio device names"
+                )
+            })?,
+            "macos" => args.device.clone().unwrap_or_else(|| "0".to_string()),
+            _ => args.device.clone().unwrap_or_else(|| "default".to_string()),
+        };
+
+        Ok(Self {
+            output,
+            device,
+            duration: args.duration,
+        })
+    }
+}
+
+fn default_audio_output_path() -> std::path::PathBuf {
+    let secs = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    std::path::PathBuf::from(format!("audio-{secs}.m4a"))
+}
+
 /// Run `ffmpeg -version` and return its first line, or a clear install hint.
 pub fn check_ffmpeg() -> Result<String> {
     let output = Command::new("ffmpeg").arg("-version").output();
@@ -126,6 +171,40 @@ pub fn build_command(cfg: &RecordConfig) -> Result<Command> {
         cmd.arg("-an");
     }
 
+    cmd.arg(&cfg.output);
+    cmd.stdin(Stdio::piped());
+    cmd.stdout(Stdio::null());
+    cmd.stderr(Stdio::inherit());
+
+    Ok(cmd)
+}
+
+/// Build the `ffmpeg` command for an audio-only recording (no video).
+pub fn build_audio_command(cfg: &AudioConfig) -> Result<Command> {
+    let mut cmd = Command::new("ffmpeg");
+    cmd.arg("-hide_banner").arg("-loglevel").arg("warning");
+    cmd.arg("-y");
+
+    match std::env::consts::OS {
+        "macos" => {
+            cmd.arg("-f").arg("avfoundation");
+            cmd.arg("-i").arg(format!(":{}", cfg.device));
+        }
+        "windows" => {
+            cmd.arg("-f").arg("dshow");
+            cmd.arg("-i").arg(format!("audio={}", cfg.device));
+        }
+        _ => {
+            cmd.arg("-f").arg("pulse");
+            cmd.arg("-i").arg(&cfg.device);
+        }
+    }
+
+    if let Some(secs) = cfg.duration {
+        cmd.arg("-t").arg(secs.to_string());
+    }
+
+    cmd.arg("-c:a").arg("aac").arg("-b:a").arg("192k");
     cmd.arg(&cfg.output);
     cmd.stdin(Stdio::piped());
     cmd.stdout(Stdio::null());
@@ -262,6 +341,12 @@ mod tests {
     fn default_output_path_uses_format_extension() {
         let p = default_output_path(Some(OutputFormat::Webm));
         assert_eq!(p.extension().unwrap(), "webm");
+    }
+
+    #[test]
+    fn default_audio_output_path_uses_m4a_extension() {
+        let p = default_audio_output_path();
+        assert_eq!(p.extension().unwrap(), "m4a");
     }
 
     #[test]
