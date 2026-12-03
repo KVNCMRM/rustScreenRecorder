@@ -115,4 +115,5 @@ cargo build --release
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE). Usage/acceptance terms (recording consent,
+privacy, no warranty): see [TERMS.md](TERMS.md).

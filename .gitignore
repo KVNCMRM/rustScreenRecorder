@@ -8,6 +8,9 @@ build/
 # Rust build artifacts (Cargo.lock is committed: this is a binary, not a library)
 /target/
 
+# Swift build artifacts (macos-app/build/ .app bundle is caught by build/ above)
+.build/
+
 # Recordings produced while testing locally
 *.mp4
 *.mkv
