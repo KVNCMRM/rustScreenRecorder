@@ -52,17 +52,83 @@ impl RecordConfig {
             bail!("the {format} format has no audio track; drop --audio or pick another format");
         }
 
+        let display = args.display.unwrap_or_else(|| {
+            if std::env::consts::OS == "macos" {
+                detect_macos_screen_display()
+            } else {
+                0 // unused on this platform's capture input
+            }
+        });
+
         Ok(Self {
             output,
             format,
             fps: args.fps.unwrap_or(format.default_fps()),
             duration: args.duration,
-            display: args.display,
+            display,
             region: args.region,
             audio_device: args.audio.clone(),
             show_cursor: !args.no_cursor,
         })
     }
+}
+
+/// avfoundation numbers cameras and screens together in one list (see
+/// `rustScreenRecorder devices`), so index 0 is usually a camera, not a
+/// screen, and the right index shifts with however many cameras/virtual
+/// devices are present. Find the first entry actually labeled "Capture
+/// screen" instead of assuming a fixed index.
+fn detect_macos_screen_display() -> u32 {
+    let output = Command::new("ffmpeg")
+        .args(["-f", "avfoundation", "-list_devices", "true", "-i", ""])
+        .output();
+
+    let stderr = match &output {
+        Ok(o) => String::from_utf8_lossy(&o.stderr),
+        Err(_) => {
+            eprintln!(
+                "warning: couldn't probe avfoundation devices to find the screen; \
+                 defaulting to display index 0. Pass --display N explicitly \
+                 (see `rustScreenRecorder devices`) if that's wrong."
+            );
+            return 0;
+        }
+    };
+
+    for line in stderr.lines() {
+        if line.contains("Capture screen") {
+            if let Some(index) = last_bracketed_number(line) {
+                return index;
+            }
+        }
+    }
+
+    eprintln!(
+        "warning: no \"Capture screen\" device found in avfoundation's device list; \
+         defaulting to display index 0, which may be a camera. Run \
+         `rustScreenRecorder devices` and pass --display N to pick explicitly."
+    );
+    0
+}
+
+/// Extracts the device index from an avfoundation device-list line, e.g.
+/// `[AVFoundation indev @ 0x...] [2] Capture screen 0` -> `2`. Takes the
+/// last `[...]` group that parses as a plain number, since the leading
+/// `[AVFoundation indev @ 0x...]` group never does.
+fn last_bracketed_number(line: &str) -> Option<u32> {
+    let mut result = None;
+    let mut rest = line;
+    while let Some(open) = rest.find('[') {
+        let after_open = &rest[open + 1..];
+        let Some(close) = after_open.find(']') else {
+            break;
+        };
+        if let Ok(n) = after_open[..close].trim().parse::<u32>() {
+            result = Some(n);
+        }
+        rest = &after_open[close + 1..];
+    }
+    result
 }
 
 fn default_output_path(format: Option<OutputFormat>) -> std::path::PathBuf {
@@ -394,5 +460,17 @@ mod tests {
             show_cursor: true,
         };
         assert!(video_filter(&cfg).is_none());
+    }
+
+    #[test]
+    fn last_bracketed_number_finds_the_device_index_not_the_pointer() {
+        let line = "[AVFoundation indev @ 0x7990c0c140] [2] Capture screen 0";
+        assert_eq!(last_bracketed_number(line), Some(2));
+    }
+
+    #[test]
+    fn last_bracketed_number_is_none_without_a_numeric_bracket() {
+        let line = "[AVFoundation indev @ 0x7990c0c140] AVFoundation video devices:";
+        assert_eq!(last_bracketed_number(line), None);
     }
 }

@@ -52,8 +52,11 @@ pub struct RecordArgs {
     pub duration: Option<u32>,
 
     /// macOS only: index of the display to capture (see `rustScreenRecorder devices`).
-    #[arg(long, default_value_t = 0)]
-    pub display: u32,
+    /// Omit to auto-detect the first "Capture screen" device — avfoundation's
+    /// own index 0 is usually a camera, not a screen, and the right index
+    /// varies by machine (other cameras/virtual devices shift it).
+    #[arg(long)]
+    pub display: Option<u32>,
 
     /// Crop to a region of the captured desktop: WIDTHxHEIGHT+X+Y (e.g. 1280x720+0+0).
     #[arg(long, value_parser = parse_region)]
