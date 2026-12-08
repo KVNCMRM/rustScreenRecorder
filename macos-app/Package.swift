@@ -8,6 +8,11 @@ let package = Package(
         .executableTarget(
             name: "rustScreenRecorderApp",
             path: "Sources/rustScreenRecorderApp"
+        ),
+        .testTarget(
+            name: "rustScreenRecorderAppTests",
+            dependencies: ["rustScreenRecorderApp"],
+            path: "Tests/rustScreenRecorderAppTests"
         )
     ]
 )

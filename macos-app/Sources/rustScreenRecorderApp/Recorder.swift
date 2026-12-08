@@ -10,13 +10,14 @@ final class Recorder: ObservableObject {
     @Published var mode: RecordingMode?
     @Published var statusMessage = "Hazır"
     @Published var lastOutputPath: String?
+    @Published var audioDevices: [AudioDevice] = []
 
     private var process: Process?
     private var stdinPipe: Pipe?
 
     var isRecording: Bool { mode != nil }
 
-    func start(_ mode: RecordingMode, format: String) {
+    func start(_ mode: RecordingMode, format: String, options: RecordingOptions = .none) {
         guard process == nil else { return }
 
         let timestamp = Int(Date().timeIntervalSince1970)
@@ -27,9 +28,7 @@ final class Recorder: ObservableObject {
 
         let proc = Process()
         proc.executableURL = URL(fileURLWithPath: Self.resolveBinary())
-        proc.arguments = mode == .screen
-            ? ["record", "-o", output, "--format", format, "-y"]
-            : ["audio", "-o", output, "-y"]
+        proc.arguments = RecordingArguments.build(mode: mode, output: output, format: format, options: options)
         proc.environment = Self.environmentWithHomebrewPath()
 
         let stdin = Pipe()
@@ -129,6 +128,34 @@ final class Recorder: ObservableObject {
             statusMessage = "Kaydedildi: \((path as NSString).lastPathComponent)"
         } else {
             statusMessage = "Hazır"
+        }
+    }
+
+    /// Populates `audioDevices` from `rustScreenRecorder devices`, so the
+    /// Advanced-options microphone picker lists real avfoundation input
+    /// devices instead of a hardcoded guess. Best-effort: a failure leaves
+    /// the previous (possibly empty) list in place.
+    func refreshAudioDevices() {
+        let proc = Process()
+        proc.executableURL = URL(fileURLWithPath: Self.resolveBinary())
+        proc.arguments = ["devices"]
+        proc.environment = Self.environmentWithHomebrewPath()
+        let stdout = Pipe()
+        proc.standardOutput = stdout
+        proc.standardError = Pipe()
+
+        do {
+            try proc.run()
+        } catch {
+            return
+        }
+
+        Task.detached { [weak self] in
+            let data = stdout.fileHandleForReading.readDataToEndOfFile()
+            proc.waitUntilExit()
+            guard let text = String(data: data, encoding: .utf8) else { return }
+            let devices = RecordingArguments.parseAudioDevices(from: text)
+            await MainActor.run { self?.audioDevices = devices }
         }
     }
 

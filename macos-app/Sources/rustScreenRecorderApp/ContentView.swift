@@ -4,8 +4,45 @@ import AppKit
 struct ContentView: View {
     @ObservedObject var recorder: Recorder
     @State private var format = "mp4"
+    @State private var includeMicrophone = false
+    @State private var selectedAudioDeviceIndex: String?
+    @State private var fpsChoice: FPSChoice = .automatic
+    @State private var durationLimitEnabled = false
+    @State private var durationSeconds = 30
 
     private let formats = ["mp4", "mkv", "webm", "gif"]
+
+    enum FPSChoice: Hashable, CaseIterable {
+        case automatic, fifteen, twentyFour, thirty, sixty
+
+        var value: Int? {
+            switch self {
+            case .automatic: return nil
+            case .fifteen: return 15
+            case .twentyFour: return 24
+            case .thirty: return 30
+            case .sixty: return 60
+            }
+        }
+
+        var label: String {
+            switch self {
+            case .automatic: return "Otomatik"
+            case .fifteen: return "15"
+            case .twentyFour: return "24"
+            case .thirty: return "30"
+            case .sixty: return "60"
+            }
+        }
+    }
+
+    private var currentOptions: RecordingOptions {
+        RecordingOptions(
+            fps: fpsChoice.value,
+            durationSeconds: durationLimitEnabled ? durationSeconds : nil,
+            audioDeviceIndex: includeMicrophone ? selectedAudioDeviceIndex : nil
+        )
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -33,7 +70,7 @@ struct ContentView: View {
 
             VStack(spacing: 10) {
                 Button {
-                    recorder.mode == .screen ? recorder.stop() : recorder.start(.screen, format: format)
+                    recorder.mode == .screen ? recorder.stop() : recorder.start(.screen, format: format, options: currentOptions)
                 } label: {
                     Text(recorder.mode == .screen ? "Durdur" : "Ekranı Kaydet")
                         .frame(maxWidth: .infinity)
@@ -44,7 +81,7 @@ struct ContentView: View {
                 .disabled(recorder.isRecording && recorder.mode != .screen)
 
                 Button {
-                    recorder.mode == .audio ? recorder.stop() : recorder.start(.audio, format: format)
+                    recorder.mode == .audio ? recorder.stop() : recorder.start(.audio, format: format, options: currentOptions)
                 } label: {
                     Text(recorder.mode == .audio ? "Durdur" : "Ortam Sesini Kaydet")
                         .frame(maxWidth: .infinity)
@@ -54,6 +91,51 @@ struct ContentView: View {
                 .controlSize(.large)
                 .disabled(recorder.isRecording && recorder.mode != .audio)
             }
+
+            DisclosureGroup("Gelişmiş Seçenekler") {
+                VStack(alignment: .leading, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Toggle("Mikrofonu dahil et", isOn: $includeMicrophone)
+                            .disabled(format == "gif")
+                        if format == "gif" {
+                            Text("GIF formatı ses içermez.")
+                                .font(.caption2)
+                                .foregroundStyle(.secondary)
+                        } else if includeMicrophone {
+                            Picker("Mikrofon", selection: $selectedAudioDeviceIndex) {
+                                Text("Varsayılan").tag(String?.none)
+                                ForEach(recorder.audioDevices) { device in
+                                    Text(device.name).tag(Optional(device.index))
+                                }
+                            }
+                            .labelsHidden()
+                        }
+                    }
+
+                    HStack {
+                        Text("Kare hızı")
+                        Spacer()
+                        Picker("", selection: $fpsChoice) {
+                            ForEach(FPSChoice.allCases, id: \.self) { choice in
+                                Text(choice.label).tag(choice)
+                            }
+                        }
+                        .labelsHidden()
+                        .frame(width: 100)
+                    }
+
+                    VStack(alignment: .leading, spacing: 4) {
+                        Toggle("Süre sınırı", isOn: $durationLimitEnabled)
+                        if durationLimitEnabled {
+                            Stepper("\(durationSeconds) sn sonra durdur", value: $durationSeconds, in: 5...3600, step: 5)
+                        }
+                    }
+                }
+                .padding(.top, 8)
+                .font(.callout)
+            }
+            .disabled(recorder.isRecording)
+            .onAppear { recorder.refreshAudioDevices() }
 
             HStack(spacing: 8) {
                 Circle()
