@@ -18,6 +18,9 @@ struct RecordingOptions: Equatable {
     /// input device to record (CLI's `--device`). `nil` means "CLI default"
     /// for audio-only mode, or "no microphone" for screen mode.
     var audioDeviceIndex: String?
+    /// Crop to a sub-rectangle of the screen (CLI's `--region`). Screen
+    /// mode only; `nil` records the full display.
+    var region: ScreenRegion?
 
     static let none = RecordingOptions()
 }
@@ -37,6 +40,9 @@ enum RecordingArguments {
             }
             if let device = options.audioDeviceIndex {
                 args += ["--audio", device]
+            }
+            if let region = options.region {
+                args += ["--region", region.cliValue]
             }
             return args
         case .audio:

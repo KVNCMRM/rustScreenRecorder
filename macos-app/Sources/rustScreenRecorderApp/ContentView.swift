@@ -9,6 +9,7 @@ struct ContentView: View {
     @State private var fpsChoice: FPSChoice = .automatic
     @State private var durationLimitEnabled = false
     @State private var durationSeconds = 30
+    @State private var selectedRegion: ScreenRegion?
 
     private let formats = ["mp4", "mkv", "webm", "gif"]
 
@@ -40,7 +41,8 @@ struct ContentView: View {
         RecordingOptions(
             fps: fpsChoice.value,
             durationSeconds: durationLimitEnabled ? durationSeconds : nil,
-            audioDeviceIndex: includeMicrophone ? selectedAudioDeviceIndex : nil
+            audioDeviceIndex: includeMicrophone ? selectedAudioDeviceIndex : nil,
+            region: selectedRegion
         )
     }
 
@@ -129,6 +131,30 @@ struct ContentView: View {
                         if durationLimitEnabled {
                             Stepper("\(durationSeconds) sn sonra durdur", value: $durationSeconds, in: 5...3600, step: 5)
                         }
+                    }
+
+                    HStack {
+                        Text("Kayıt alanı")
+                        Spacer()
+                        if let region = selectedRegion {
+                            Text(region.displayLabel)
+                                .foregroundStyle(.secondary)
+                            Button {
+                                selectedRegion = nil
+                            } label: {
+                                Image(systemName: "xmark.circle.fill")
+                            }
+                            .buttonStyle(.borderless)
+                        } else {
+                            Text("Tüm ekran")
+                                .foregroundStyle(.secondary)
+                        }
+                        Button("Alan Seç…") {
+                            RegionOverlayWindowController.present { region in
+                                selectedRegion = region
+                            }
+                        }
+                        .buttonStyle(.link)
                     }
                 }
                 .padding(.top, 8)
