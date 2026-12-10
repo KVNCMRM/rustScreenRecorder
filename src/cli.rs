@@ -11,8 +11,10 @@ use crate::format::OutputFormat;
     about = "Fast, open-source, cross-platform screen recorder (macOS, Windows, Linux)"
 )]
 pub struct Cli {
+    /// `None` when run with no subcommand (e.g. double-clicked on Windows);
+    /// the caller falls back to the interactive menu in that case.
     #[command(subcommand)]
-    pub command: Command,
+    pub command: Option<Command>,
 }
 
 #[derive(Subcommand)]

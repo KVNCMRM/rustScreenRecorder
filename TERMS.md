@@ -5,9 +5,9 @@ aşağıdaki şartları kabul etmiş sayılırsınız.
 
 ## 1. Lisans
 
-Yazılımın kodu [LICENSE](LICENSE) dosyasındaki MIT Lisansı ile dağıtılır.
-Bu belge MIT Lisansı'nın yerine geçmez; onu tamamlayan, yazılımın **kullanımına**
-ilişkin ek şartları içerir.
+Yazılımın kodu [LICENSE](LICENSE) dosyasındaki Apache Lisansı, Sürüm 2.0 ile
+dağıtılır. Bu belge Apache Lisansı'nın yerine geçmez; onu tamamlayan, yazılımın
+**kullanımına** ilişkin ek şartları içerir.
 
 ## 2. Kayıt İzni Sizin Sorumluluğunuzdadır
 
@@ -24,14 +24,26 @@ Yazılım hiçbir kaydı veya kullanım verisini uzak bir sunucuya göndermez;
 tüm kayıtlar yalnızca sizin belirttiğiniz yerel dosya yoluna yazılır. Telemetri
 veya analitik toplanmaz.
 
-## 4. Garanti Reddi
+## 4. Veri Koruma Yasaları (KVKK, GDPR ve benzerleri)
+
+Yaptığınız bir kayıt başka kişilerin görüntüsünü, sesini veya ekranındaki
+kişisel verilerini içeriyorsa, bu veriyi işleyen taraf sizsiniz — yazılımın
+geliştiricileri değil. Bulunduğunuz veya kaydettiğiniz kişilerin bulunduğu
+ülkenin veri koruma mevzuatına (Türkiye'de **KVKK** — 6698 sayılı Kişisel
+Verilerin Korunması Kanunu, Avrupa Birliği'nde **GDPR** — Genel Veri Koruma
+Tüzüğü, veya ilgili başka bir ülkenin eşdeğer düzenlemesi) uymaktan, gerekli
+aydınlatma/rıza süreçlerini yürütmekten ve kayıtları bu mevzuata uygun şekilde
+saklamak/silmekten siz sorumlusunuz. Yazılım kendisi herhangi bir veri koruma
+otoritesine kayıtlı değildir ve veri işleyen/sorumlusu sıfatıyla hareket etmez;
+sadece yerel bir araçtır.
+
+## 5. Garanti Reddi
 
 Yazılım "olduğu gibi", hiçbir açık veya zımni garanti verilmeksizin sunulur.
 Geliştiriciler, yazılımın kullanımından doğabilecek doğrudan veya dolaylı
-hiçbir zarardan sorumlu tutulamaz (bkz. [LICENSE](LICENSE), madde: "THE
-SOFTWARE IS PROVIDED ...").
+hiçbir zarardan sorumlu tutulamaz (bkz. [LICENSE](LICENSE), madde 7-8).
 
-## 5. Kabul
+## 6. Kabul
 
 Yazılımı kurup çalıştırmak, bu şartları okuyup kabul ettiğiniz anlamına gelir.
 Bu şartları kabul etmiyorsanız yazılımı kullanmayın.
@@ -45,9 +57,9 @@ agree to the following terms.
 
 ## 1. License
 
-The software's code is distributed under the MIT License in [LICENSE](LICENSE).
-This document does not replace that license — it adds terms governing **use**
-of the software.
+The software's code is distributed under the Apache License, Version 2.0, in
+[LICENSE](LICENSE). This document does not replace that license — it adds
+terms governing **use** of the software.
 
 ## 2. Recording Consent Is Your Responsibility
 
@@ -63,12 +75,26 @@ The software never sends recordings or usage data to any remote server — every
 recording is written only to the local file path you specify. No telemetry or
 analytics is collected.
 
-## 4. No Warranty
+## 4. Data Protection Laws (GDPR, KVKK, and equivalents)
+
+If a recording you make contains other people's image, voice, or personal data
+visible on screen, **you** are the party processing that data — not the
+software's developers. You are responsible for complying with the data
+protection law of your jurisdiction and/or the jurisdiction of the people you
+record (e.g. the EU's **GDPR** — General Data Protection Regulation, Turkey's
+**KVKK** — Law No. 6698 on the Protection of Personal Data, or another
+country's equivalent regulation), including any required notice/consent and
+for storing or deleting recordings in line with that law. The software itself
+is not registered with any data protection authority and does not act as a
+data controller or processor — it is purely a local tool.
+
+## 5. No Warranty
 
 The software is provided "as is", without warranty of any kind. The developers
-are not liable for any damages arising from its use (see [LICENSE](LICENSE)).
+are not liable for any damages arising from its use (see [LICENSE](LICENSE),
+sections 7-8).
 
-## 5. Acceptance
+## 6. Acceptance
 
 Installing and running the software constitutes acceptance of these terms. If
 you do not agree, do not use the software.

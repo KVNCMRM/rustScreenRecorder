@@ -3,7 +3,7 @@ name = "rustScreenRecorder"
 version = "0.1.0"
 edition = "2021"
 description = "Fast, open-source, cross-platform screen recorder CLI (macOS, Windows, Linux)"
-license = "MIT"
+license = "Apache-2.0"
 readme = "README.md"
 
 [[bin]]

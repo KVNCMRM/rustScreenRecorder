@@ -115,5 +115,6 @@ cargo build --release
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Usage/acceptance terms (recording consent,
-privacy, no warranty): see [TERMS.md](TERMS.md).
+Apache License, Version 2.0 — see [LICENSE](LICENSE). Usage/acceptance terms
+(recording consent, privacy, data-protection law such as GDPR/KVKK, no
+warranty): see [TERMS.md](TERMS.md).
