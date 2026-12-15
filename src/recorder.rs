@@ -2,12 +2,42 @@ use std::io::Write as _;
 use std::path::Path;
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, Once, OnceLock};
 use std::time::Duration;
 
 use anyhow::{bail, Result};
 
 use crate::ffmpeg::{self, AudioConfig, RecordConfig};
+
+static CTRLC_INIT: Once = Once::new();
+static CURRENT_STOP_FLAG: OnceLock<Mutex<Arc<AtomicBool>>> = OnceLock::new();
+
+/// The flag the OS-level Ctrl+C handler currently signals. A fresh
+/// `AtomicBool` is swapped in for each recording (see `run_process`), so
+/// the handler itself only needs to be registered once per process —
+/// `ctrlc::set_handler` errors if called a second time, which the
+/// interactive menu's multi-recording loop would otherwise hit.
+fn current_stop_flag() -> &'static Mutex<Arc<AtomicBool>> {
+    CURRENT_STOP_FLAG.get_or_init(|| Mutex::new(Arc::new(AtomicBool::new(false))))
+}
+
+fn ensure_ctrlc_handler_installed() -> Result<()> {
+    let mut install_err = None;
+    CTRLC_INIT.call_once(|| {
+        if let Err(e) = ctrlc::set_handler(|| {
+            current_stop_flag()
+                .lock()
+                .unwrap()
+                .store(true, Ordering::SeqCst);
+        }) {
+            install_err = Some(e);
+        }
+    });
+    match install_err {
+        Some(e) => Err(e.into()),
+        None => Ok(()),
+    }
+}
 
 /// Spawn ffmpeg for `cfg` and run until it stops on its own (duration
 /// limit) or the user presses Ctrl+C, in which case we ask it to finish
@@ -32,11 +62,9 @@ fn run_process(mut cmd: Command, output: &Path, label: &str, duration: Option<u3
         anyhow::anyhow!("failed to start ffmpeg: {e}")
     })?;
 
+    ensure_ctrlc_handler_installed()?;
     let stop_requested = Arc::new(AtomicBool::new(false));
-    let handler_flag = stop_requested.clone();
-    ctrlc::set_handler(move || {
-        handler_flag.store(true, Ordering::SeqCst);
-    })?;
+    *current_stop_flag().lock().unwrap() = stop_requested.clone();
 
     println!(
         "Recording to {} ({}){}. Press Ctrl+C to stop.",
@@ -90,4 +118,32 @@ fn wait_for_exit(child: &mut std::process::Child, timeout: Duration) -> Result<(
     let _ = child.kill();
     let _ = child.wait();
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ensure_ctrlc_handler_installed_is_idempotent() {
+        // Registering twice used to return "Ctrl-C signal handler already
+        // registered" the second time, which crashed the interactive
+        // menu's second recording in the same process.
+        assert!(ensure_ctrlc_handler_installed().is_ok());
+        assert!(ensure_ctrlc_handler_installed().is_ok());
+    }
+
+    #[test]
+    fn current_stop_flag_can_be_swapped_for_each_new_recording() {
+        let first = Arc::new(AtomicBool::new(false));
+        *current_stop_flag().lock().unwrap() = first.clone();
+        assert!(!current_stop_flag().lock().unwrap().load(Ordering::SeqCst));
+
+        first.store(true, Ordering::SeqCst);
+        assert!(current_stop_flag().lock().unwrap().load(Ordering::SeqCst));
+
+        let second = Arc::new(AtomicBool::new(false));
+        *current_stop_flag().lock().unwrap() = second.clone();
+        assert!(!current_stop_flag().lock().unwrap().load(Ordering::SeqCst));
+    }
 }
