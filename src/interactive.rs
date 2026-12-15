@@ -81,7 +81,10 @@ pub fn non_empty(input: &str) -> Option<String> {
     }
 }
 
-fn base_dir() -> PathBuf {
+/// Where the terms-accepted marker file (see [`marker_path`]) lives:
+/// `%APPDATA%` on Windows, `$HOME` elsewhere. Exposed so other front-ends
+/// (the Windows GUI) check/record acceptance in the same place as the CLI.
+pub fn base_dir() -> PathBuf {
     match std::env::consts::OS {
         "windows" => std::env::var_os("APPDATA")
             .map(PathBuf::from)

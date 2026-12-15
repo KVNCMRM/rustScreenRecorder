@@ -363,39 +363,43 @@ fn video_filter(cfg: &RecordConfig) -> Option<String> {
 /// Best-effort device listing for `rustScreenRecorder devices`, delegated to
 /// ffmpeg's own device-enumeration input formats where one exists.
 pub fn list_devices() -> Result<()> {
+    print!("{}", list_devices_text()?);
+    Ok(())
+}
+
+/// Same device listing as [`list_devices`], but returned as text instead of
+/// printed — for front-ends (the Windows GUI) that show it in their own UI
+/// rather than a terminal.
+pub fn list_devices_text() -> Result<String> {
     match std::env::consts::OS {
-        "macos" => run_and_print_stderr(
+        "macos" => run_and_capture_stderr(
             "avfoundation",
             &["-f", "avfoundation", "-list_devices", "true", "-i", ""],
         ),
-        "windows" => run_and_print_stderr(
+        "windows" => run_and_capture_stderr(
             "dshow",
             &["-f", "dshow", "-list_devices", "true", "-i", "dummy"],
         ),
-        _ => {
-            println!(
-                "Linux doesn't enumerate screen-capture devices through ffmpeg:\n\
-                 - Video: the whole X11 display is captured by default (DISPLAY={}).\n  \
-                   Use `xrandr --listmonitors` to find a specific monitor's geometry,\n  \
-                   then pass --region WIDTHxHEIGHT+X+Y to crop to it.\n\
-                 - Audio: list PulseAudio sources with `pactl list short sources`\n  \
-                   and pass the source name to --audio.",
-                std::env::var("DISPLAY").unwrap_or_else(|_| ":0.0".to_string())
-            );
-            Ok(())
-        }
+        _ => Ok(format!(
+            "Linux doesn't enumerate screen-capture devices through ffmpeg:\n\
+             - Video: the whole X11 display is captured by default (DISPLAY={}).\n  \
+               Use `xrandr --listmonitors` to find a specific monitor's geometry,\n  \
+               then pass --region WIDTHxHEIGHT+X+Y to crop to it.\n\
+             - Audio: list PulseAudio sources with `pactl list short sources`\n  \
+               and pass the source name to --audio.\n",
+            std::env::var("DISPLAY").unwrap_or_else(|_| ":0.0".to_string())
+        )),
     }
 }
 
-fn run_and_print_stderr(label: &str, args: &[&str]) -> Result<()> {
+fn run_and_capture_stderr(label: &str, args: &[&str]) -> Result<String> {
     let output = Command::new("ffmpeg")
         .args(args)
         .output()
         .with_context(|| format!("failed to run ffmpeg for {label} device listing"))?;
     // These ffmpeg "list_devices" probes always exit non-zero (no real
     // input was opened); the device list itself is on stderr.
-    print!("{}", String::from_utf8_lossy(&output.stderr));
-    Ok(())
+    Ok(String::from_utf8_lossy(&output.stderr).into_owned())
 }
 
 #[cfg(test)]

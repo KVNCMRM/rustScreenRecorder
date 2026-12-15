@@ -1,14 +1,9 @@
-mod cli;
-mod ffmpeg;
-mod format;
-mod interactive;
-mod recorder;
-
 use anyhow::Result;
 use clap::Parser;
 
-use cli::{Cli, Command};
-use format::OutputFormat;
+use rust_screen_recorder::cli::{Cli, Command};
+use rust_screen_recorder::format::OutputFormat;
+use rust_screen_recorder::{ffmpeg, interactive, recorder};
 
 fn main() -> Result<()> {
     let cli = Cli::parse();

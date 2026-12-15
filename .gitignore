@@ -1,12 +1,13 @@
 # Local secrets and generated output
 .env
 .env.*
-dist/
+/dist/
 build/
 .autonomous-company/
 
 # Rust build artifacts (Cargo.lock is committed: this is a binary, not a library)
-/target/
+# Unanchored so it also catches windows-app/src-tauri/target/.
+target/
 
 # Swift build artifacts (macos-app/build/ .app bundle is caught by build/ above)
 .build/
@@ -16,4 +17,10 @@ build/
 *.mkv
 *.webm
 *.gif
+
+# Assistant session memory, not project source
+.clawness/
+
+# Tauri regenerates these from tauri.conf.json on every build
+windows-app/src-tauri/gen/
 

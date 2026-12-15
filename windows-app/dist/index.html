@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <title>rustScreenRecorder</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <img src="logo.svg" alt="pyphi.ai" class="logo" />
+    </header>
+
+    <main id="license-view" class="view hidden">
+      <pre id="license-text" class="license-text"></pre>
+      <button id="accept-btn" class="primary">Kabul Ediyorum</button>
+    </main>
+
+    <main id="app-view" class="view hidden">
+      <section class="field">
+        <label for="duration">Süre (saniye, boş = Durdur'a basana kadar)</label>
+        <input id="duration" type="number" min="1" placeholder="örn. 30" />
+      </section>
+
+      <section class="field">
+        <label for="device">Ses/Mikrofon cihazı (opsiyonel)</label>
+        <input id="device" type="text" placeholder="örn. Microphone Array" />
+        <button id="list-devices-btn" class="secondary">Cihazları Listele</button>
+      </section>
+
+      <section class="actions">
+        <button id="record-screen-btn" class="primary">Ekranı Kaydet</button>
+        <button id="record-screen-mic-btn" class="primary">Ekran + Mikrofon</button>
+        <button id="record-audio-btn" class="primary">Sadece Ses</button>
+        <button id="stop-btn" class="danger" disabled>Durdur</button>
+      </section>
+
+      <section class="status">
+        <p id="status-text">Hazır.</p>
+        <pre id="log" class="log"></pre>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

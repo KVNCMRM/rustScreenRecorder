@@ -21,6 +21,15 @@ fn current_stop_flag() -> &'static Mutex<Arc<AtomicBool>> {
     CURRENT_STOP_FLAG.get_or_init(|| Mutex::new(Arc::new(AtomicBool::new(false))))
 }
 
+/// Stop the recording currently in progress, if any — the GUI's "Stop"
+/// button calls this directly rather than relying on an OS Ctrl+C signal.
+/// A no-op if nothing is recording yet.
+pub fn request_stop() {
+    if let Some(slot) = CURRENT_STOP_FLAG.get() {
+        slot.lock().unwrap().store(true, Ordering::SeqCst);
+    }
+}
+
 fn ensure_ctrlc_handler_installed() -> Result<()> {
     let mut install_err = None;
     CTRLC_INIT.call_once(|| {
