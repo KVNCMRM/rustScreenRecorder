@@ -71,6 +71,19 @@ fn run_process(mut cmd: Command, output: &Path, label: &str, duration: Option<u3
         anyhow::anyhow!("failed to start ffmpeg: {e}")
     })?;
 
+    // ffmpeg's stderr is piped rather than inherited (a console-less GUI
+    // front-end has no console to inherit); drain it ourselves so it never
+    // fills the OS pipe buffer and blocks ffmpeg, and so the CLI still
+    // sees ffmpeg's warnings as before.
+    if let Some(stderr) = child.stderr.take() {
+        std::thread::spawn(move || {
+            use std::io::BufRead;
+            for line in std::io::BufReader::new(stderr).lines().map_while(Result::ok) {
+                eprintln!("{line}");
+            }
+        });
+    }
+
     ensure_ctrlc_handler_installed()?;
     let stop_requested = Arc::new(AtomicBool::new(false));
     *current_stop_flag().lock().unwrap() = stop_requested.clone();

@@ -240,7 +240,10 @@ pub fn build_command(cfg: &RecordConfig) -> Result<Command> {
     cmd.arg(&cfg.output);
     cmd.stdin(Stdio::piped());
     cmd.stdout(Stdio::null());
-    cmd.stderr(Stdio::inherit());
+    // Piped, not inherited: a console-less GUI front-end has no console
+    // handle to inherit, which hangs the child; `recorder::run_process`
+    // drains this pipe itself instead.
+    cmd.stderr(Stdio::piped());
 
     Ok(cmd)
 }
@@ -274,7 +277,7 @@ pub fn build_audio_command(cfg: &AudioConfig) -> Result<Command> {
     cmd.arg(&cfg.output);
     cmd.stdin(Stdio::piped());
     cmd.stdout(Stdio::null());
-    cmd.stderr(Stdio::inherit());
+    cmd.stderr(Stdio::piped());
 
     Ok(cmd)
 }
