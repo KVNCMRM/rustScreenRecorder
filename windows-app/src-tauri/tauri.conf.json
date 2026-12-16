@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "rustScreenRecorder",
+  "productName": "pyphi Screen Recorder",
   "version": "0.1.0",
   "identifier": "ai.pyphi.rustscreenrecorder",
   "build": {
@@ -10,7 +10,7 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "rustScreenRecorder",
+        "title": "pyphi Screen Recorder",
         "width": 480,
         "height": 640,
         "resizable": true,
