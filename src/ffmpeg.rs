@@ -244,6 +244,7 @@ pub fn build_command(cfg: &RecordConfig) -> Result<Command> {
     // handle to inherit, which hangs the child; `recorder::run_process`
     // drains this pipe itself instead.
     cmd.stderr(Stdio::piped());
+    suppress_console_window(&mut cmd);
 
     Ok(cmd)
 }
@@ -278,9 +279,25 @@ pub fn build_audio_command(cfg: &AudioConfig) -> Result<Command> {
     cmd.stdin(Stdio::piped());
     cmd.stdout(Stdio::null());
     cmd.stderr(Stdio::piped());
+    suppress_console_window(&mut cmd);
 
     Ok(cmd)
 }
+
+/// On Windows, ffmpeg.exe is a console-subsystem binary: spawned from a
+/// console-less GUI process, Windows would otherwise allocate it a brand
+/// new (visible, black) console window, which then sits on top of
+/// whatever gdigrab is capturing and ends up baked into the recording.
+/// CREATE_NO_WINDOW suppresses that. A no-op on other platforms.
+#[cfg(windows)]
+fn suppress_console_window(cmd: &mut Command) {
+    use std::os::windows::process::CommandExt;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    cmd.creation_flags(CREATE_NO_WINDOW);
+}
+
+#[cfg(not(windows))]
+fn suppress_console_window(_cmd: &mut Command) {}
 
 /// Add the OS-specific capture input(s) to `cmd`. Returns whether an audio
 /// input was attached (so the caller knows whether to map/encode audio).
