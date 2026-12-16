@@ -8,25 +8,27 @@ const acceptBtn = document.getElementById("accept-btn");
 
 const durationInput = document.getElementById("duration");
 const deviceInput = document.getElementById("device");
+const micEnabled = document.getElementById("mic-enabled");
 const listDevicesBtn = document.getElementById("list-devices-btn");
 const recordScreenBtn = document.getElementById("record-screen-btn");
-const recordScreenMicBtn = document.getElementById("record-screen-mic-btn");
 const recordAudioBtn = document.getElementById("record-audio-btn");
-const stopBtn = document.getElementById("stop-btn");
 const statusText = document.getElementById("status-text");
 const log = document.getElementById("log");
+
+let activeMode = null; // null | "screen" | "audio"
 
 function appendLog(text) {
   log.textContent += `${text}\n`;
   log.scrollTop = log.scrollHeight;
 }
 
-function setRecording(isRecording) {
-  for (const btn of [recordScreenBtn, recordScreenMicBtn, recordAudioBtn]) {
-    btn.disabled = isRecording;
-  }
-  stopBtn.disabled = !isRecording;
-  statusText.textContent = isRecording ? "Kaydediliyor…" : "Hazır.";
+function setState(mode) {
+  activeMode = mode;
+  recordScreenBtn.textContent = mode === "screen" ? "Durdur" : "Kaydet";
+  recordAudioBtn.textContent = mode === "audio" ? "Durdur" : "Sadece Ses";
+  recordScreenBtn.disabled = mode === "audio";
+  recordAudioBtn.disabled = mode === "screen";
+  statusText.textContent = mode === null ? "Hazır." : "Kaydediliyor…";
 }
 
 function parsedDuration() {
@@ -67,37 +69,38 @@ listDevicesBtn.addEventListener("click", async () => {
 });
 
 recordScreenBtn.addEventListener("click", () => {
-  setRecording(true);
-  invoke("start_record_screen", { duration: parsedDuration(), audio: null });
-});
-
-recordScreenMicBtn.addEventListener("click", () => {
-  setRecording(true);
+  if (activeMode === "screen") {
+    invoke("stop_recording");
+    return;
+  }
+  if (activeMode !== null) return;
+  setState("screen");
   invoke("start_record_screen", {
     duration: parsedDuration(),
-    audio: parsedDevice(),
+    audio: micEnabled.checked ? parsedDevice() : null,
   });
 });
 
 recordAudioBtn.addEventListener("click", () => {
-  setRecording(true);
+  if (activeMode === "audio") {
+    invoke("stop_recording");
+    return;
+  }
+  if (activeMode !== null) return;
+  setState("audio");
   invoke("start_record_audio", {
     duration: parsedDuration(),
     device: parsedDevice(),
   });
 });
 
-stopBtn.addEventListener("click", () => {
-  invoke("stop_recording");
-});
-
 listen("recording-finished", (event) => {
-  setRecording(false);
+  setState(null);
   appendLog(`Kaydedildi: ${event.payload}`);
 });
 
 listen("recording-error", (event) => {
-  setRecording(false);
+  setState(null);
   appendLog(`Hata: ${event.payload}`);
 });
 

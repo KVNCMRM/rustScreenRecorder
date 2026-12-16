@@ -18,20 +18,23 @@
     <main id="app-view" class="view hidden">
       <section class="field">
         <label for="duration">Süre (saniye, boş = Durdur'a basana kadar)</label>
-        <input id="duration" type="number" min="1" placeholder="örn. 30" />
+        <input id="duration" type="number" min="1" placeholder="örn. 30" value="10" />
       </section>
 
       <section class="field">
-        <label for="device">Ses/Mikrofon cihazı (opsiyonel)</label>
+        <label for="device">Mikrofon cihazı (boşsa varsayılan mikrofon kullanılmaz)</label>
         <input id="device" type="text" placeholder="örn. Microphone Array" />
         <button id="list-devices-btn" class="secondary">Cihazları Listele</button>
       </section>
 
+      <section class="field checkbox-field">
+        <input id="mic-enabled" type="checkbox" checked />
+        <label for="mic-enabled">Mikrofon dahil et</label>
+      </section>
+
       <section class="actions">
-        <button id="record-screen-btn" class="primary">Ekranı Kaydet</button>
-        <button id="record-screen-mic-btn" class="primary">Ekran + Mikrofon</button>
+        <button id="record-screen-btn" class="primary">Kaydet</button>
         <button id="record-audio-btn" class="primary">Sadece Ses</button>
-        <button id="stop-btn" class="danger" disabled>Durdur</button>
       </section>
 
       <section class="status">
