@@ -67,6 +67,12 @@ pub fn run_audio(cfg: &AudioConfig) -> Result<()> {
 }
 
 fn run_process(mut cmd: Command, output: &Path, label: &str, duration: Option<u32>) -> Result<()> {
+    // Give any transient window (e.g. a just-suppressed console window, see
+    // ffmpeg::suppress_console_window) time to fully settle before gdigrab's
+    // first captured frame, so it doesn't get caught mid-close on screen.
+    #[cfg(windows)]
+    std::thread::sleep(Duration::from_millis(300));
+
     let mut child = cmd.spawn().map_err(|e| {
         anyhow::anyhow!("failed to start ffmpeg: {e}")
     })?;
