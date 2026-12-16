@@ -70,8 +70,10 @@ fn run_process(mut cmd: Command, output: &Path, label: &str, duration: Option<u3
     // Give any transient window (e.g. a just-suppressed console window, see
     // ffmpeg::suppress_console_window) time to fully settle before gdigrab's
     // first captured frame, so it doesn't get caught mid-close on screen.
+    // 300ms only reduced the artifact rather than eliminating it, so this
+    // allows a full DWM window-animation cycle (default ~400-600ms) to finish.
     #[cfg(windows)]
-    std::thread::sleep(Duration::from_millis(300));
+    std::thread::sleep(Duration::from_millis(700));
 
     let mut child = cmd.spawn().map_err(|e| {
         anyhow::anyhow!("failed to start ffmpeg: {e}")
