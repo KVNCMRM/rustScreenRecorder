@@ -13,6 +13,7 @@ const listDevicesBtn = document.getElementById("list-devices-btn");
 const recordScreenBtn = document.getElementById("record-screen-btn");
 const recordAudioBtn = document.getElementById("record-audio-btn");
 const statusText = document.getElementById("status-text");
+const toggleLogBtn = document.getElementById("toggle-log-btn");
 const log = document.getElementById("log");
 
 let activeMode = null; // null | "screen" | "audio"
@@ -26,6 +27,10 @@ function setState(mode) {
   activeMode = mode;
   recordScreenBtn.textContent = mode === "screen" ? "Durdur" : "Kaydet";
   recordAudioBtn.textContent = mode === "audio" ? "Durdur" : "Sadece Ses";
+  recordScreenBtn.classList.toggle("danger", mode === "screen");
+  recordScreenBtn.classList.toggle("primary", mode !== "screen");
+  recordAudioBtn.classList.toggle("danger", mode === "audio");
+  recordAudioBtn.classList.toggle("primary", mode !== "audio");
   recordScreenBtn.disabled = mode === "audio";
   recordAudioBtn.disabled = mode === "screen";
   statusText.textContent = mode === null ? "Hazır." : "Kaydediliyor…";
@@ -57,6 +62,11 @@ acceptBtn.addEventListener("click", async () => {
   await invoke("accept_license");
   licenseView.classList.add("hidden");
   appView.classList.remove("hidden");
+});
+
+toggleLogBtn.addEventListener("click", () => {
+  const nowHidden = log.classList.toggle("hidden");
+  toggleLogBtn.textContent = nowHidden ? "Günlüğü Göster" : "Günlüğü Gizle";
 });
 
 listDevicesBtn.addEventListener("click", async () => {
