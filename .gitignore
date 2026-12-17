@@ -23,4 +23,5 @@ target/
 
 # Tauri regenerates these from tauri.conf.json on every build
 windows-app/src-tauri/gen/
+linux-app/src-tauri/gen/
 

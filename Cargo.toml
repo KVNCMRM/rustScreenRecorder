@@ -6,12 +6,13 @@ description = "Fast, open-source, cross-platform screen recorder CLI (macOS, Win
 license = "Apache-2.0"
 readme = "README.md"
 
-# windows-app/src-tauri is a separate crate (the Windows GUI) that depends on
-# this one by path; excluding it keeps it out of this package's own
-# single-member workspace instead of erroring as an unlisted nested package.
+# windows-app/src-tauri and linux-app/src-tauri are separate crates (the
+# Windows and Linux GUIs) that depend on this one by path; excluding them
+# keeps them out of this package's own single-member workspace instead of
+# erroring as unlisted nested packages.
 [workspace]
 members = ["."]
-exclude = ["windows-app/src-tauri"]
+exclude = ["windows-app/src-tauri", "linux-app/src-tauri"]
 
 [lib]
 name = "rust_screen_recorder"
