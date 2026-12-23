@@ -37,13 +37,24 @@ saklamak/silmekten siz sorumlusunuz. Yazılım kendisi herhangi bir veri koruma
 otoritesine kayıtlı değildir ve veri işleyen/sorumlusu sıfatıyla hareket etmez;
 sadece yerel bir araçtır.
 
-## 5. Garanti Reddi
+## 5. Yapay Zeka Ajanları Tarafından Kullanım
+
+`rustScreenRecorder`, bir insan operatör veya kuruluş adına hareket eden bir
+yapay zeka ajanı tarafından (CLI üzerinden, betikle veya başka bir otomasyon
+aracılığıyla) doğrudan çalıştırılabilir. Bu durumda ajan, operatörün bir
+aracıdır; 2. ve 4. maddelerdeki rıza ve veri koruma yükümlülükleri, kaydı
+başlatan tarafın insan mı yoksa yapay zeka ajanı mı olduğuna bakılmaksızın,
+ajanı devreye alan insan operatöre veya kuruluşa aittir. Yazılımın
+geliştiricileri, bir ajanın hangi kayıtları ne zaman başlattığından veya bu
+kayıtların içeriğinden sorumlu değildir.
+
+## 6. Garanti Reddi
 
 Yazılım "olduğu gibi", hiçbir açık veya zımni garanti verilmeksizin sunulur.
 Geliştiriciler, yazılımın kullanımından doğabilecek doğrudan veya dolaylı
 hiçbir zarardan sorumlu tutulamaz (bkz. [LICENSE](LICENSE), madde 7-8).
 
-## 6. Kabul
+## 7. Kabul
 
 Yazılımı kurup çalıştırmak, bu şartları okuyup kabul ettiğiniz anlamına gelir.
 Bu şartları kabul etmiyorsanız yazılımı kullanmayın.
@@ -88,13 +99,23 @@ for storing or deleting recordings in line with that law. The software itself
 is not registered with any data protection authority and does not act as a
 data controller or processor — it is purely a local tool.
 
-## 5. No Warranty
+## 5. Use by AI Agents
+
+`rustScreenRecorder` may be run directly by an AI agent (via the CLI, a
+script, or other automation) acting on behalf of a human operator or
+organization. In that case the agent is the operator's tool; the consent and
+data-protection obligations in Sections 2 and 4 belong to the human operator
+or organization that deployed the agent, regardless of whether a human or an
+AI agent started the recording. The software's developers are not responsible
+for what an agent records or when.
+
+## 6. No Warranty
 
 The software is provided "as is", without warranty of any kind. The developers
 are not liable for any damages arising from its use (see [LICENSE](LICENSE),
 sections 7-8).
 
-## 6. Acceptance
+## 7. Acceptance
 
 Installing and running the software constitutes acceptance of these terms. If
 you do not agree, do not use the software.

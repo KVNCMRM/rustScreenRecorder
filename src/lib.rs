@@ -8,4 +8,5 @@ pub mod cli;
 pub mod ffmpeg;
 pub mod format;
 pub mod interactive;
+pub mod notify;
 pub mod recorder;

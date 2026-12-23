@@ -159,6 +159,7 @@ fn perform(choice: MenuChoice) -> Result<()> {
                 audio: None,
                 no_cursor: false,
                 overwrite: false,
+                agent: false,
             })
         }
         MenuChoice::RecordScreenWithMic => {
@@ -179,6 +180,7 @@ fn perform(choice: MenuChoice) -> Result<()> {
                 audio: device,
                 no_cursor: false,
                 overwrite: false,
+                agent: false,
             })
         }
         MenuChoice::RecordAudio => {
@@ -194,6 +196,7 @@ fn perform(choice: MenuChoice) -> Result<()> {
                 duration,
                 device,
                 overwrite: false,
+                agent: false,
             })
         }
         MenuChoice::ListDevices => {

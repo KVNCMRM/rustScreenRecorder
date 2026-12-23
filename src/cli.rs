@@ -77,6 +77,12 @@ pub struct RecordArgs {
     /// Overwrite the output file if it already exists.
     #[arg(short = 'y', long)]
     pub overwrite: bool,
+
+    /// Mark this recording as started by an AI agent rather than a human
+    /// operator, so the desktop notification shown at start/finish says so
+    /// (see TERMS.md section 5 on use by AI agents).
+    #[arg(long)]
+    pub agent: bool,
 }
 
 #[derive(Parser, Debug)]
@@ -99,6 +105,12 @@ pub struct AudioArgs {
     /// Overwrite the output file if it already exists.
     #[arg(short = 'y', long)]
     pub overwrite: bool,
+
+    /// Mark this recording as started by an AI agent rather than a human
+    /// operator, so the desktop notification shown at start/finish says so
+    /// (see TERMS.md section 5 on use by AI agents).
+    #[arg(long)]
+    pub agent: bool,
 }
 
 #[derive(Debug, Clone, Copy)]

@@ -15,6 +15,7 @@ pub struct RecordConfig {
     pub region: Option<Region>,
     pub audio_device: Option<String>,
     pub show_cursor: bool,
+    pub by_agent: bool,
 }
 
 impl RecordConfig {
@@ -69,6 +70,7 @@ impl RecordConfig {
             region: args.region,
             audio_device: args.audio.clone(),
             show_cursor: !args.no_cursor,
+            by_agent: args.agent,
         })
     }
 }
@@ -145,6 +147,7 @@ pub struct AudioConfig {
     pub output: std::path::PathBuf,
     pub device: String,
     pub duration: Option<u32>,
+    pub by_agent: bool,
 }
 
 impl AudioConfig {
@@ -173,6 +176,7 @@ impl AudioConfig {
             output,
             device,
             duration: args.duration,
+            by_agent: args.agent,
         })
     }
 }
@@ -450,6 +454,7 @@ mod tests {
             region: Some(Region { w: 100, h: 50, x: 1, y: 2 }),
             audio_device: None,
             show_cursor: true,
+            by_agent: false,
         };
         let vf = video_filter(&cfg).unwrap();
         assert!(vf.starts_with("crop=100:50:1:2,fps=15,split"));
@@ -467,6 +472,7 @@ mod tests {
             region: Some(Region { w: 10, h: 20, x: 0, y: 0 }),
             audio_device: None,
             show_cursor: true,
+            by_agent: false,
         };
         assert_eq!(video_filter(&cfg).unwrap(), "crop=10:20:0:0");
     }
@@ -482,6 +488,7 @@ mod tests {
             region: None,
             audio_device: None,
             show_cursor: true,
+            by_agent: false,
         };
         assert!(video_filter(&cfg).is_none());
     }

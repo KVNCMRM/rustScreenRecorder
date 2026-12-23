@@ -62,6 +62,7 @@ rustScreenRecorder audio [OPTIONS]    # record ambient/microphone audio only, no
 | `-d, --duration <SECONDS>` | Stop automatically after N seconds. Omit to record until Ctrl+C. |
 | `--device <DEVICE>` | Audio input: macOS avfoundation index (defaults to 0), Windows DirectShow device name (required), or a PulseAudio source name on Linux. See `rustScreenRecorder devices`. |
 | `-y, --overwrite` | Overwrite the output file if it exists. |
+| `--agent` | Mark the recording as started by an AI agent, not a human — changes the start/finish desktop notification's wording accordingly (see `TERMS.md` section 5). |
 
 ### `record` options
 
@@ -76,6 +77,7 @@ rustScreenRecorder audio [OPTIONS]    # record ambient/microphone audio only, no
 | `--audio <DEVICE>` | Record audio from this input (platform-specific; see `rustScreenRecorder devices`). |
 | `--no-cursor` | Hide the mouse cursor (not supported on macOS). |
 | `-y, --overwrite` | Overwrite the output file if it exists. |
+| `--agent` | Mark the recording as started by an AI agent, not a human — changes the start/finish desktop notification's wording accordingly (see `TERMS.md` section 5). |
 
 Stop a running recording with **Ctrl+C** — `rustScreenRecorder` asks ffmpeg to
 finish the file cleanly rather than killing it, so the output isn't

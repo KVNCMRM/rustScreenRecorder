@@ -54,6 +54,7 @@ fn start_record_screen(app: AppHandle, duration: Option<u32>, audio: Option<Stri
                 audio,
                 no_cursor: false,
                 overwrite: false,
+                agent: false,
             };
             let cfg = ffmpeg::RecordConfig::from_args(&args)?;
             let output = cfg.output.clone();
@@ -74,6 +75,7 @@ fn start_record_audio(app: AppHandle, duration: Option<u32>, device: Option<Stri
                 duration,
                 device,
                 overwrite: false,
+                agent: false,
             };
             let cfg = ffmpeg::AudioConfig::from_args(&args)?;
             let output = cfg.output.clone();

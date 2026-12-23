@@ -53,7 +53,13 @@ fn ensure_ctrlc_handler_installed() -> Result<()> {
 /// the file cleanly rather than killing it outright.
 pub fn run(cfg: &RecordConfig) -> Result<()> {
     let label = format!("{}, {} fps", cfg.format, cfg.fps);
-    run_process(ffmpeg::build_command(cfg)?, &cfg.output, &label, cfg.duration)
+    run_process(
+        ffmpeg::build_command(cfg)?,
+        &cfg.output,
+        &label,
+        cfg.duration,
+        cfg.by_agent,
+    )
 }
 
 /// Spawn ffmpeg for an audio-only `cfg` and run it the same way as `run`.
@@ -63,10 +69,17 @@ pub fn run_audio(cfg: &AudioConfig) -> Result<()> {
         &cfg.output,
         "audio only",
         cfg.duration,
+        cfg.by_agent,
     )
 }
 
-fn run_process(mut cmd: Command, output: &Path, label: &str, duration: Option<u32>) -> Result<()> {
+fn run_process(
+    mut cmd: Command,
+    output: &Path,
+    label: &str,
+    duration: Option<u32>,
+    by_agent: bool,
+) -> Result<()> {
     // Give any transient window (e.g. a just-suppressed console window, see
     // ffmpeg::suppress_console_window) time to fully settle before gdigrab's
     // first captured frame, so it doesn't get caught mid-close on screen.
@@ -104,6 +117,8 @@ fn run_process(mut cmd: Command, output: &Path, label: &str, duration: Option<u3
             .map(|d| format!(", stopping after {d}s"))
             .unwrap_or_default()
     );
+    let (start_title, start_body) = crate::notify::started_text(label, by_agent);
+    crate::notify::notify(&start_title, &start_body);
 
     loop {
         if let Some(status) = child.try_wait()? {
@@ -123,6 +138,8 @@ fn run_process(mut cmd: Command, output: &Path, label: &str, duration: Option<u3
     }
 
     println!("Saved {}", output.display());
+    let (finish_title, finish_body) = crate::notify::finished_text(output, by_agent);
+    crate::notify::notify(&finish_title, &finish_body);
     Ok(())
 }
 
