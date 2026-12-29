@@ -1,0 +1,56 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            asset: rustScreenRecorder-macos.tar.gz
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            asset: rustScreenRecorder-windows.zip
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            asset: rustScreenRecorder-linux.tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1 (stable)
+        with:
+          toolchain: stable
+          targets: ${{ matrix.target }}
+
+      - name: Build release binary
+        run: cargo build --release --target ${{ matrix.target }}
+
+      - name: Package (Unix)
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          cd target/${{ matrix.target }}/release
+          tar -czf "$GITHUB_WORKSPACE/${{ matrix.asset }}" rustScreenRecorder
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "target/${{ matrix.target }}/release/rustScreenRecorder.exe" -DestinationPath "${{ matrix.asset }}"
+
+      - name: Upload release asset
+        uses: softprops/action-gh-release@9f4e577e47828b3cac2364788467c2c2707c8762 # v3.1.1
+        with:
+          files: ${{ matrix.asset }}
