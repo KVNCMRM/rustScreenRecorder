@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>rustScreenRecorder</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="window">
+      <div class="titlebar" data-tauri-drag-region>
+        <span class="titlebar-label">rustScreenRecorder</span>
+      </div>
+
+      <div class="content">
+        <div>
+          <h1 class="app-title">rustScreenRecorder</h1>
+          <p class="app-subtitle">Ekranınızı veya ortam sesini kaydedin</p>
+        </div>
+
+        <div class="field-row">
+          <label class="field-label" for="format-select">Format</label>
+          <select id="format-select" class="select">
+            <option value="mp4" selected>MP4</option>
+            <option value="mkv">MKV</option>
+            <option value="webm">WebM</option>
+            <option value="gif">GIF</option>
+          </select>
+        </div>
+
+        <div class="actions">
+          <button id="record-btn" class="btn btn-primary">
+            <svg class="btn-icon" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="currentColor" /></svg>
+            Ekranı Kaydet
+          </button>
+          <button id="audio-btn" class="btn btn-secondary">
+            <svg class="btn-icon" viewBox="0 0 10 10"><circle cx="5" cy="5" r="5" fill="currentColor" /></svg>
+            Ortam Sesini Kaydet
+          </button>
+        </div>
+
+        <div class="status-row">
+          <span id="status-dot" class="status-dot"></span>
+          <span id="status-text" class="status-text">Hazır</span>
+        </div>
+
+        <div class="footer">
+          <span class="footer-label">Son kayıt</span>
+          <button id="reveal-btn" class="link-btn" disabled>Finder'da Göster</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="main.js"></script>
+  </body>
+</html>
