@@ -7,7 +7,8 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "rustScreenRecorderApp",
-            path: "Sources/rustScreenRecorderApp"
+            path: "Sources/rustScreenRecorderApp",
+            resources: [.copy("Resources/logo.png")]
         ),
         .testTarget(
             name: "rustScreenRecorderAppTests",

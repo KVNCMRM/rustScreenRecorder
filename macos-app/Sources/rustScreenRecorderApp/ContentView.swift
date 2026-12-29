@@ -46,14 +46,27 @@ struct ContentView: View {
         )
     }
 
+    private static let logoImage: NSImage? = {
+        guard let url = Bundle.module.url(forResource: "logo", withExtension: "png") else { return nil }
+        return NSImage(contentsOf: url)
+    }()
+
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("rustScreenRecorder")
-                    .font(.title2.weight(.semibold))
-                Text("Ekranınızı veya ortam sesini kaydedin")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+            HStack(alignment: .center, spacing: 10) {
+                if let logo = Self.logoImage {
+                    Image(nsImage: logo)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 32, height: 32)
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("rustScreenRecorder")
+                        .font(.title2.weight(.semibold))
+                    Text("Ekranınızı veya ortam sesini kaydedin")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
             }
 
             VStack(alignment: .leading, spacing: 6) {

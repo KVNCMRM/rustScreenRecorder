@@ -1,0 +1,9 @@
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- monitor outline -->
+  <rect x="96" y="136" width="320" height="216" rx="28" fill="none" stroke="#ff8a4c" stroke-width="22"/>
+  <!-- stand -->
+  <rect x="226" y="372" width="60" height="16" rx="8" fill="#ff8a4c"/>
+  <rect x="196" y="398" width="120" height="16" rx="8" fill="#ff8a4c"/>
+  <!-- record dot -->
+  <circle cx="256" cy="244" r="48" fill="#ff8a4c"/>
+</svg>
