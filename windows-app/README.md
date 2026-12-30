@@ -49,6 +49,12 @@ cargo tauri build --no-bundle
 cargo tauri bundle --config tauri.microsoftstore.conf.json
 ```
 
+No Windows machine handy? Run the **Windows Store Build** GitHub Actions
+workflow (`.github/workflows/windows-store-build.yml`, manual
+`workflow_dispatch` trigger) — it builds both the standard NSIS installer
+and the Store variant on a `windows-latest` runner and uploads them as
+downloadable workflow artifacts.
+
 `tauri.microsoftstore.conf.json` overrides `webviewInstallMode` to
 `offlineInstaller` so the Store install doesn't depend on a network
 fetch of WebView2 at install time — required by the Store, since it

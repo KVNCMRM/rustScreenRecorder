@@ -1,0 +1,64 @@
+name: Windows Store Build
+
+# Manually triggered: produces the Windows GUI installers (standard NSIS and
+# the Microsoft Store offline-WebView2 variant) on a real Windows machine via
+# the windows-latest runner. Cross-compiling the NSIS installer from macOS
+# isn't supported, so this is how that artifact gets built until the Store
+# submission itself (Partner Center enrollment, app name reservation) happens
+# by hand — see windows-app/README.md.
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: windows-app/src-tauri
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1 (stable)
+        with:
+          toolchain: stable
+
+      - name: Install Tauri CLI
+        run: cargo install tauri-cli --version "^2" --locked
+
+      - name: Build the standard NSIS installer
+        run: cargo tauri build
+
+      - name: Set aside the standard installer
+        # The Store variant bundles to the same nsis/ output path with the
+        # same filename (only webviewInstallMode differs), so it would
+        # otherwise overwrite this one.
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist-standard | Out-Null
+          Copy-Item target/release/bundle/nsis/*.exe dist-standard/
+
+      - name: Build the Microsoft Store (offline WebView2) variant
+        run: |
+          cargo tauri build --no-bundle
+          cargo tauri bundle --config tauri.microsoftstore.conf.json
+
+      - name: Upload standard installer
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rustScreenRecorder-windows-installer
+          path: windows-app/src-tauri/dist-standard/*.exe
+          if-no-files-found: error
+
+      - name: Upload Microsoft Store installer
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rustScreenRecorder-windows-microsoftstore-installer
+          path: windows-app/src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error
