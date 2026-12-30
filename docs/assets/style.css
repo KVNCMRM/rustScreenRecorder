@@ -433,6 +433,15 @@ a:hover {
   background: var(--bg-soft);
 }
 
+.demo-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: #000;
+}
+
 .muted {
   color: var(--text-dim);
   font-size: 0.95rem;

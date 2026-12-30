@@ -17,6 +17,8 @@ target/
 *.mkv
 *.webm
 *.gif
+# ...except the site's own embedded promo video
+!docs/assets/promo.mp4
 
 # Assistant session memory, not project source
 .clawness/
