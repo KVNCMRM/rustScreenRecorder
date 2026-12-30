@@ -1,4 +1,4 @@
-# pyphi Screen Recorder — Linux GUI
+# rustScreenRecorder — Linux GUI
 
 A Tauri desktop GUI for the `rustScreenRecorder` CLI, for Linux.
 

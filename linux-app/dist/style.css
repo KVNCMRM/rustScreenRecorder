@@ -1,5 +1,6 @@
 :root {
-  --accent: #16897a;
+  --accent: #ff8a4c;
+  --on-accent: #171310;
   --bg: #f7f8f8;
   --text: #1c1c1e;
   --border: #d9dcdb;
@@ -18,12 +19,20 @@ body {
 
 .app-header {
   display: flex;
+  align-items: center;
   justify-content: center;
+  gap: 10px;
   padding: 20px 0 8px;
 }
 
 .logo {
   height: 32px;
+  width: 32px;
+}
+
+.app-name {
+  font-size: 16px;
+  font-weight: 600;
 }
 
 .view {
@@ -95,7 +104,7 @@ button {
 
 button.primary {
   background: var(--accent);
-  color: white;
+  color: var(--on-accent);
 }
 
 button.secondary {
