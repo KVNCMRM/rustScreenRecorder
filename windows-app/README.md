@@ -26,3 +26,34 @@ during the build above — just make sure both files travel together.
 Without it, the window opens but freezes/errors as soon as a recording
 command runs (anything that touches the webview's IPC beyond the initial
 page load).
+
+**`ffmpeg.exe` is not bundled.** Like the CLI, this app shells out to
+`ffmpeg` on `PATH` at runtime — install it first (see the main docs site's
+Windows instructions) or the Record buttons will fail.
+
+## Microsoft Store packaging
+
+Tauri 2 does not produce an MSIX package. Per the official guide
+(v2.tauri.app/distribute/microsoft-store/), the Store instead accepts a
+plain Win32 EXE/MSI installer, submitted in Partner Center as an
+"EXE or MSI app" product — this is unpackaged/unsandboxed, so `ffmpeg`
+spawned as a subprocess works the same as everywhere else; there is no
+macOS-style App Container restriction to work around here.
+
+Build the Store variant on a real Windows machine (cross-compiling from
+macOS can't produce the NSIS installer):
+
+```
+cd windows-app/src-tauri
+cargo tauri build --no-bundle
+cargo tauri bundle --config tauri.microsoftstore.conf.json
+```
+
+`tauri.microsoftstore.conf.json` overrides `webviewInstallMode` to
+`offlineInstaller` so the Store install doesn't depend on a network
+fetch of WebView2 at install time — required by the Store, since it
+must install silently (NSIS `-setup.exe /S`) with no further prompts.
+
+Before submitting: reserve the app name in Partner Center (requires an
+enrolled Microsoft Partner Center developer account), then link the
+built installer there — the Store does not host the binary itself.
